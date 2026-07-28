@@ -1,0 +1,27 @@
+{
+    "service": "PeopleFlow HR Platform",
+    "contract_value_usd": 180000,
+    "planned_launch": "2026-07-20",
+    "soc2": {
+        "period": "2024-01-01 to 2024-12-31",
+        "exceptions": [
+            {
+                "control": "CC6.2",
+                "finding": "4 of 25 terminated workforce accounts remained enabled from 6 to 19 days after termination."
+            },
+            {
+                "control": "CC7.2",
+                "finding": "alert-review evidence was absent for 7 of 40 sampled days."
+            },
+            {
+                "control": "CC8.1",
+                "finding": "3 of 20 emergency changes lacked retrospective approval within five business days."
+            }
+        ]
+    },
+    "dpa": {
+        "hosting_region": "United States",
+        "deletion_window_days": 180,
+        "backup_deletion_window_days": 90
+    }
+}

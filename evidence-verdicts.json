@@ -1,0 +1,111 @@
+{
+  "project": "GRC-A2",
+  "marker": "UBI-A6-4AE4910C6E83",
+  "verdicts": [
+    {
+      "check_id": "tls.minimum",
+      "status": "fail",
+      "code": "TLS_BELOW_MINIMUM",
+      "locator": "vendor-telemetry.json#/tls/observations/[endpoint=files.peopleflow.invalid]",
+      "reason": "Observed protocol TLSv1.0 is below claimed minimum 1.2"
+    },
+    {
+      "check_id": "tls.minimum",
+      "status": "pass",
+      "code": "TLS_COMPLIANT",
+      "locator": "vendor-telemetry.json#/tls/observations/[endpoint=api.peopleflow.invalid]",
+      "reason": "Observed protocol TLSv1.2 meets requirements."
+    },
+    {
+      "check_id": "access.duplicate",
+      "status": "pass",
+      "code": "UNIQUE_EVENT",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-001]",
+      "reason": "Event ID PA-001 is unique."
+    },
+    {
+      "check_id": "access.hash_chain",
+      "status": "pass",
+      "code": "HASH_CHAIN_VALID",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-001]",
+      "reason": "Hash chain sequence verified."
+    },
+    {
+      "check_id": "access.duplicate",
+      "status": "pass",
+      "code": "UNIQUE_EVENT",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-002]",
+      "reason": "Event ID PA-002 is unique."
+    },
+    {
+      "check_id": "access.hash_chain",
+      "status": "pass",
+      "code": "HASH_CHAIN_VALID",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-002]",
+      "reason": "Hash chain sequence verified."
+    },
+    {
+      "check_id": "access.duplicate",
+      "status": "malformed",
+      "code": "DUPLICATE_EVENT_ID",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-002]",
+      "reason": "Duplicate event ID detected: PA-002"
+    },
+    {
+      "check_id": "access.hash_chain",
+      "status": "pass",
+      "code": "HASH_CHAIN_VALID",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-002]",
+      "reason": "Hash chain sequence verified."
+    },
+    {
+      "check_id": "access.duplicate",
+      "status": "pass",
+      "code": "UNIQUE_EVENT",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-003]",
+      "reason": "Event ID PA-003 is unique."
+    },
+    {
+      "check_id": "access.hash_chain",
+      "status": "fail",
+      "code": "HASH_CHAIN_BROKEN",
+      "locator": "vendor-telemetry.json#/privileged_access/[event_id=PA-003]",
+      "reason": "Hash chain broken. Expected previous hash dup789hash, got WRONG"
+    },
+    {
+      "check_id": "deletion.order",
+      "status": "pass",
+      "code": "DELETION_TIMELINE_VALID",
+      "locator": "vendor-telemetry.json#/deletion_jobs/[job_id=DEL-710]",
+      "reason": "Deletion timeline is logically consistent."
+    },
+    {
+      "check_id": "deletion.order",
+      "status": "fail",
+      "code": "SUCCESS_BEFORE_COMPLETION",
+      "locator": "vendor-telemetry.json#/deletion_jobs/[job_id=DEL-711]",
+      "reason": "Job reported success at 2026-07-11T14:00:00Z before completion timestamp 2026-07-11T12:00:00Z"
+    },
+    {
+      "check_id": "deletion.backup",
+      "status": "insufficient",
+      "code": "BACKUP_PURGE_UNPROVEN",
+      "locator": "vendor-telemetry.json#/deletion_jobs/[job_id=DEL-711]",
+      "reason": "Backup purge timestamp is null; evidence is insufficient to verify purge completion."
+    },
+    {
+      "check_id": "location.claim",
+      "status": "fail",
+      "code": "REGION_CLAIM_CONTRADICTED",
+      "locator": "vendor-telemetry.json#/subprocessors/[id=SUB-HELP]",
+      "reason": "Subprocessor HelpSphere Services Ltd operates in Philippines, contradicting exclusive region claim us-east-1"
+    },
+    {
+      "check_id": "location.claim",
+      "status": "fail",
+      "code": "REGION_CLAIM_CONTRADICTED",
+      "locator": "vendor-telemetry.json#/subprocessors/[id=SUB-MAIL]",
+      "reason": "Subprocessor MailRelay BV operates in Netherlands, contradicting exclusive region claim us-east-1"
+    }
+  ]
+}

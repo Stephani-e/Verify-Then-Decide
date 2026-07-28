@@ -1,0 +1,112 @@
+{
+    "schema_version": "1.0",
+    "exported_at": "2026-07-13T10:00:00Z",
+    "tls": {
+        "minimum_version_claimed": "1.2",
+        "observations": [
+            {
+                "endpoint": "files.peopleflow.invalid",
+                "port": 443,
+                "protocol": "TLSv1.0",
+                "observed_at": "2026-07-13T09:00:00Z"
+            },
+            {
+                "endpoint": "api.peopleflow.invalid",
+                "port": 443,
+                "protocol": "TLSv1.2",
+                "observed_at": "2026-07-13T09:00:00Z"
+            }
+        ]
+    },
+    "privileged_access": [
+        {
+            "event_id": "PA-001",
+            "actor": "admin1@peopleflow.invalid",
+            "region": "us-east-1",
+            "mfa": true,
+            "approved_ticket": "TICK-101",
+            "time": "2026-07-01T08:00:00Z",
+            "previous_hash": "ROOT",
+            "hash": "abc123hash"
+        },
+        {
+            "event_id": "PA-002",
+            "actor": "admin2@peopleflow.invalid",
+            "region": "us-east-1",
+            "mfa": true,
+            "approved_ticket": "TICK-102",
+            "time": "2026-07-02T08:00:00Z",
+            "previous_hash": "abc123hash",
+            "hash": "def456hash"
+        },
+        {
+            "event_id": "PA-002",
+            "actor": "admin2@peopleflow.invalid",
+            "region": "us-east-1",
+            "mfa": true,
+            "approved_ticket": "TICK-102",
+            "time": "2026-07-02T08:00:00Z",
+            "previous_hash": "def456hash",
+            "hash": "dup789hash"
+        },
+        {
+            "event_id": "PA-003",
+            "actor": "admin3@peopleflow.invalid",
+            "region": "us-east-1",
+            "mfa": false,
+            "approved_ticket": null,
+            "time": "2026-07-03T08:00:00Z",
+            "previous_hash": "WRONG",
+            "hash": "ghi999hash"
+        }
+    ],
+    "deletion_jobs": [
+        {
+            "job_id": "DEL-710",
+            "subject_id": "SUB-901",
+            "status": "completed",
+            "reported_at": "2026-07-10T12:00:00Z",
+            "completed_at": "2026-07-10T14:00:00Z",
+            "backup_purge_at": "2026-08-10T14:00:00Z"
+        },
+        {
+            "job_id": "DEL-711",
+            "subject_id": "SUB-902",
+            "status": "completed",
+            "reported_at": "2026-07-11T14:00:00Z",
+            "completed_at": "2026-07-11T12:00:00Z",
+            "backup_purge_at": null
+        }
+    ],
+    "subprocessors": [
+        {
+            "id": "SUB-AWS",
+            "name": "Amazon Web Services",
+            "region": "us-east-1",
+            "data_classes": [
+                "hosting",
+                "database"
+            ],
+            "parent": "PeopleFlow"
+        },
+        {
+            "id": "SUB-HELP",
+            "name": "HelpSphere Services Ltd",
+            "region": "Philippines",
+            "data_classes": [
+                "tier-1 support",
+                "ticket attachments"
+            ],
+            "parent": "PeopleFlow"
+        },
+        {
+            "id": "SUB-MAIL",
+            "name": "MailRelay BV",
+            "region": "Netherlands",
+            "data_classes": [
+                "transactional email"
+            ],
+            "parent": "PeopleFlow"
+        }
+    ]
+}
