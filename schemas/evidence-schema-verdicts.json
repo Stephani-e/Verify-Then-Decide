@@ -1,0 +1,52 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Evidence Verdict Report",
+    "type": "object",
+    "required": [
+        "project",
+        "marker",
+        "verdicts"
+    ],
+    "properties": {
+        "project": {
+            "type": "string"
+        },
+        "marker": {
+            "type": "string"
+        },
+        "verdicts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "check_id",
+                    "status",
+                    "locator"
+                ],
+                "properties": {
+                    "check_id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pass",
+                            "fail",
+                            "insufficient",
+                            "malformed"
+                        ]
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "locator": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}
