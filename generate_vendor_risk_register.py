@@ -103,6 +103,27 @@ risk_register_data = [
         "residual_risk_score": "Low",
         "status": "Remediation Verification Required",
     },
+    {
+        "risk_id": "RSK-006",
+        "category": "Log Integrity & Cryptographic Auditing",
+        "risk_description": (
+            "Empirical log integrity failure with duplicate access event PA-002"
+            " and a broken cryptographic hash chain at event PA-003."
+        ),
+        "source_reference": "CON-005 (Empirical Log Analysis)",
+        "inherent_likelihood": "Medium",
+        "inherent_impact": "High",
+        "inherent_risk_score": "High",
+        "mitigation_control": (
+            "Mandatory DPA Clause 7.3 requiring verifiable cryptographic hash"
+            " chains for access logs and contractual breach penalties for"
+            " evidence tampering."
+        ),
+        "residual_likelihood": "Low",
+        "residual_impact": "Low",
+        "residual_risk_score": "Low",
+        "status": "Pending DPA Sign-off",
+    },
 ]
 
 # Convert dataset to DataFrame and save CSV file

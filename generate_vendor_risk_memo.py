@@ -124,7 +124,8 @@ def generate_pdf_memo(filename="vendor-risk-memo.pdf"):
             " audit of PeopleFlow's SOC 2 Type II assurance documentation and"
             " empirical subprocessor/telemetry logs, we have identified"
             " <b>four primary audit contradictions (CON-001 through"
-            " CON-004)</b> and <b>one transport-layer cryptographic exception"
+            " CON-004)</b> <b>one empirical log integrity deficiency (CON-005)</b>,"
+            " and <b>one transport-layer cryptographic exception"
             " (ENC-03)</b>.",
             body_style,
         )
@@ -211,13 +212,27 @@ def generate_pdf_memo(filename="vendor-risk-memo.pdf"):
                 "Data promptly deleted after contract end.", table_cell_style
             ),
             Paragraph(
-                "180-day default DPA window; job <code>DEL-711</code> returned"
-                " null backup purge.",
+                "180-day default DPA window; job DEL-711 reported success before completion and"
+                " returned null backup purge.",
                 table_cell_style,
             ),
             Paragraph(
                 "Reduce deletion window to 30 days; require cryptographic"
                 " purge certificate in 60 days.",
+                table_cell_style,
+            ),
+        ],
+        [
+             Paragraph("<b>CON-005</b><br/>(Empirical)", table_cell_style),
+             Paragraph(
+                "N/A (No explicit vendor claim; implied control)", table_cell_style
+                ),
+            Paragraph(
+                "Event PA-002 duplicated; cryptographic hash chain broken at PA-003.",
+                table_cell_style,
+                ),
+            Paragraph(
+                "Mandatory verifiable hash chains for access logs and breach penalties for tampering.",
                 table_cell_style,
             ),
         ],

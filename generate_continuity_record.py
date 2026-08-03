@@ -11,7 +11,7 @@ continuity_record_md = """# PeopleFlow Integration: Operational Continuity & Aud
 
 This continuity record establishes the operational baseline, audit traceability, and lifecycle management procedures for **PeopleFlow** following its **Conditional Approval** during procurement risk assessment `UBI-2026-0158`. 
 
-The purpose of this document is to ensure that all identified SOC 2 Type II audit contradictions (`CON-001` through `CON-004`) and transport-layer cryptographic exceptions (`ENC-03`) are continuously mitigated through enforceable contractual agreements (`contract-redlines.md`) and verified operational monitoring (`monitoring-plan.yaml`).
+The purpose of this document is to ensure that all identified SOC 2 Type II audit contradictions (`CON-001` through `CON-004`), transport-layer cryptographic exceptions (`ENC-03`), and audit log integrity defects (DEF-01 / CON-005) are continuously mitigated through enforceable contractual agreements (`contract-redlines.md`) and verified operational monitoring (`monitoring-plan.yaml`).
 
 ---
 
@@ -21,15 +21,17 @@ This matrix maps each empirical audit finding to its corresponding contractual r
 
 | Risk ID | Claim Ref | Empirical Audit Finding | Contractual Remedy (`contract-redlines.md`) | Monitoring Control (`monitoring-plan.yaml`) |
 
-| **`CON-001`** | `IAM-04` | 4 of 25 terminated accounts remained active for 6–19 days. | Enforce mandatory 24h deprovisioning SLA with automated HRIS sync & 5% billing fee penalty. | **`MON-IAM-01`** (Monthly) |
+| **`RSK-001 / CON-001`** | `IAM-04` | 4 of 25 terminated accounts remained active for 6–19 days. | Enforce mandatory 24h deprovisioning SLA with automated HRIS sync & 5% billing fee penalty. | **`MON-IAM-01`** (Monthly) |
 
-| **`CON-002`** | `LOG-07` | SIEM alert review evidence missing for 7 of 40 days audited. | Require automated SIEM ingestion, 365-day log retention, and quarterly bridge letters. | **`MON-LOG-01`** (Quarterly) |
+| **`RSK-002 / CON-002`** | `LOG-07` | SIEM alert review evidence missing for 7 of 40 days audited. | Require automated SIEM ingestion, 365-day log retention, and quarterly bridge letters. | **`MON-LOG-01`** (Quarterly) |
 
-| **`CON-003`** | `LOC-02` | Offshore PII access detected via Philippines (`HelpSphere`) & EU (`MailRelay`). | Enforce SCCs, mandatory Tier-1 PII ticket masking, and 30-day prior notice for new subprocessors. | **`MON-LOC-01`** (Semi-Annually) |
+| **`RSK-003 / CON-003`** | `LOC-02` | Offshore PII access detected via Philippines (`HelpSphere`) & EU (`MailRelay`). | Enforce SCCs, mandatory Tier-1 PII ticket masking, and 30-day prior notice for new subprocessors. | **`MON-LOC-01`** (Semi-Annually) |
 
-| **`CON-004`** | `DEL-05` | 180-day default deletion window; deletion job `DEL-711` returned null backup purge. | Reduce deletion window to 30 days; require signed cryptographic purge certificate within 60 days. | **`MON-DEL-01`** (Quarterly) |
+| **`RSK-004 / CON-004`** | `DEL-05` | 180-day default deletion window; deletion job DEL-711 reported success prematurely and returned null backup purge. | Reduce deletion window to 30 days; require signed cryptographic purge certificate within 60 days. | **`MON-DEL-01`** (Quarterly) |
 
-| **`ENC-03`** | `TLS Info` | `files.peopleflow.invalid` accepts deprecated TLSv1.0 ciphers on port 443. | Mandatory deprecation of TLS 1.0/1.1; enforce TLS 1.2+ minimum within 14 business days. | **`MON-ENC-01`** (Continuous) |
+| **`RSK-005 / ENC-03`** | `TLS Info` | `files.peopleflow.invalid` accepts deprecated TLSv1.0 ciphers on port 443. | Mandatory deprecation of TLS 1.0/1.1; enforce TLS 1.2+ minimum within 14 business days. | **`MON-ENC-01`** (Continuous) |
+
+| **`RSK-006`** | `DEF-01` | Privileged access logs contain duplicated event PA-002 and a broken hash chain at PA-003 | Enforce immutable, cryptographically verifiable access logging (Section 6). | **`MON-ACC-01`** (Weekly) |
 
 ---
 
@@ -70,7 +72,7 @@ This matrix maps each empirical audit finding to its corresponding contractual r
 If an operational audit reveals an unmitigated breach of the contractual DPA redlines, the following three-tier escalation protocol is triggered:
 
 [Level 1: Audit Exception Detected]
-─ Account active >24h OR TLS 1.0 open OR unmasked offshore PII detected
+─ Account active >24h OR TLS 1.0 open OR unmasked offshore PII detected OR broken access log hash chain
 
 [Level 2: Formal Vendor Notice & Penalty Trigger]
 ─ Issue 10-Day Notice to Cure to PeopleFlow Legal & Security
@@ -91,6 +93,7 @@ If an operational audit reveals an unmitigated breach of the contractual DPA red
 ## 6. Document Revision History & Audit Sign-Off
 
 | Version | Date | Author / Owner | Summary of Changes |
+| :--- | :--- | :--- | :--- |
 | **v1.0** | 2026-07-31 | Enterprise Security & Compliance | Initial continuity record established from Assessment `UBI-2026-0158`. |
 
 ### Handover Authorization Block

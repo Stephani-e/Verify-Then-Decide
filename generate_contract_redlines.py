@@ -60,7 +60,7 @@ redlines_content = """# Data Processing Agreement (DPA) & Contract Redline Sched
 
 ### Empirical Audit Finding
 * Contractual DPA Gap: Standard DPA terms permit a 180-day deletion window.  
-* Telemetry Export Exception: Deletion job `DEL-711` completed prematurely with a null backup purge (`backup_purge_status: null`).
+* Telemetry Export Exception: Deletion job DEL-711 reported success before its actual completion timestamp (timeline violation) and completed with a null backup purge (backup_purge_status: null).
 
 ### Mandatory DPA Redline Amendment
 > **Clause 11.4 (Data Erasure & Backup Termination):**  
@@ -81,6 +81,20 @@ redlines_content = """# Data Processing Agreement (DPA) & Contract Redline Sched
 ### Mandatory DPA Redline Amendment
 > **Clause 6.2 (Transport Layer Security Minimums):**  
 > Vendor shall disable all legacy cryptographic protocols across all public and internal endpoints. Transport Layer Security **TLS 1.2 or TLS 1.3** shall be strictly enforced. Any endpoint accepting TLSv1.0 or TLSv1.1 shall be classified as a Priority 1 security defect requiring remediation within 14 business days.
+
+---
+
+## Section 6: Privileged Access & Audit Log Integrity (Ref: Security Defect `DEF-01`)
+
+### Existing Contract / Vendor Claim
+> *No explicit claim made in vendor documentation. Standards require verifiable non-repudiation and forensic integrity for audit logs.*
+
+### Empirical Audit Finding
+* Telemetry Export Exception: Privileged access logs show evidence of tampering or system failure. Event `PA-002` was duplicated, and the cryptographic hash chain broke at event `PA-003` (returned `WRONG` instead of the expected previous hash).
+
+### Mandatory DPA Redline Amendment
+> **Clause 7.2 (Audit Log Immutability & Cryptographic Integrity):**  
+> Vendor shall ensure all privileged access logs are immutable, sequentially linked via a cryptographic hash chain, and free of duplicated event identifiers. Any evidence of log tampering or broken hash chains shall constitute a material security breach requiring immediate disclosure and forensic remediation.
 """
 
 with open("contract-redlines.md", "w", encoding="utf-8") as f:

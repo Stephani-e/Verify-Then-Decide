@@ -94,8 +94,9 @@ contradictions_data = [
         "artifact_b": "assurance-and-contract.json",
         "locator_b": "dpa/deletion_window_days",
         "contrary_fact": (
-            "DPA allows 180 days for deletion; telemetry job DEL-711 reported"
-            " a premature completion with a null backup purge."
+            "DPA allows 180 days for deletion; telemetry deletion job DEL-711 reported"
+            " success at 14:00:00Z prior to its completion at 12:00:00Z (timeline inversion)"
+            " and returned a null backup purge."
         ),
         "evidence_quality": "High (Contractual DPA terms & Telemetry Deletion Log)",
         "risk_consequence": (

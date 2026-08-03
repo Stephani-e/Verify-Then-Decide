@@ -64,6 +64,17 @@ monitoring_schedule:
       Scan public and internal endpoints (including files.peopleflow.invalid) to ensure TLS 1.0/1.1 remain disabled and TLS 1.2+ is strictly enforced.
     verification_method: "Automated external TLS cipher suite scanning and SSL/TLS configuration benchmarks."
     escalation_trigger: "Any endpoint negotiation accepting TLSv1.0 or TLSv1.1 protocols."
+
+  - control_id: "MON-ACC-01"
+    related_claim: "N/A (Implied Integrity)"
+    related_risk: "RSK-006"
+    title: "Privileged Access Log Integrity Verification"
+    frequency: "Weekly"
+    owner: "Security Operations Center (SOC)"
+    description: >
+      Verify that all privileged access logs maintain an unbroken cryptographic hash chain sequence and contain no duplicated event IDs.
+    verification_method: "Automated hash sequence validation script executed against exported telemetry access logs."
+    escalation_trigger: "Detection of any broken hash chain links or duplicate event IDs in access logs."
 """
 
 with open("monitoring-plan.yaml", "w", encoding="utf-8") as f:
