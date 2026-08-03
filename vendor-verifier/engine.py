@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 from jsonschema import validate, ValidationError
 
@@ -10,6 +11,13 @@ def load_json(filepath):
         sys.exit(1)
     with open(filepath, 'r', encoding='utf-8') as f:
         return json.load(f)
+
+def parse_version(version_str):
+    """Extracts numeric tuple from version strings like 'TLSv1.3' or '1.3'. """
+    match = re.search(r'(\d+(?:\.\d+)+)', version_str)
+    if match:
+        return tuple(map(int, match.group(1).split('.')))
+    return (0, 0)
 
 def run_verification():
     print("[*] Initializing Vendor Assurance Verification Engine...")
@@ -32,23 +40,28 @@ def run_verification():
         print(f"[-] Telemetry schema validation FAILED: {e.message}")
         sys.exit(1)
 
-    # 3. Check TLS Minimum Version (Passing vs Failing TLS)
-    min_claimed = telemetry["tls"]["minimum_version_claimed"]
+    # 3. Check TLS Minimum Version
+    min_claimed_raw = telemetry["tls"]["minimum_version_claimed"]
+    min_claimed_ver = parse_version(min_claimed_raw)
+    
     for obs in telemetry["tls"]["observations"]:
-        if obs["protocol"] < f"TLSv{min_claimed}":
+        obs_ver = parse_version(obs["protocol"])
+        locator = f"vendor-telemetry.json#/tls/observations/[endpoint={obs['endpoint']}]"
+        
+        if obs_ver < min_claimed_ver:
             verdicts.append({
                 "check_id": "tls.minimum",
                 "status": "fail",
                 "code": "TLS_BELOW_MINIMUM",
-                "locator": f"vendor-telemetry.json#/tls/observations/[endpoint={obs['endpoint']}]",
-                "reason": f"Observed protocol {obs['protocol']} is below claimed minimum {min_claimed}"
+                "locator": locator,
+                "reason": f"Observed protocol {obs['protocol']} is below claimed minimum {min_claimed_raw}"
             })
         else:
             verdicts.append({
                 "check_id": "tls.minimum",
                 "status": "pass",
                 "code": "TLS_COMPLIANT",
-                "locator": f"vendor-telemetry.json#/tls/observations/[endpoint={obs['endpoint']}]",
+                "locator": locator,
                 "reason": f"Observed protocol {obs['protocol']} meets requirements."
             })
 
@@ -58,6 +71,7 @@ def run_verification():
     
     for access in telemetry["privileged_access"]:
         ev_id = access["event_id"]
+        locator = f"vendor-telemetry.json#/privileged_access/[event_id={ev_id}]"
         
         # Check for duplicates (Malformed input / Duplicate event check)
         if ev_id in seen_events:
@@ -65,7 +79,7 @@ def run_verification():
                 "check_id": "access.duplicate",
                 "status": "malformed",
                 "code": "DUPLICATE_EVENT_ID",
-                "locator": f"vendor-telemetry.json#/privileged_access/[event_id={ev_id}]",
+                "locator": locator,
                 "reason": f"Duplicate event ID detected: {ev_id}"
             })
         else:
@@ -74,7 +88,7 @@ def run_verification():
                 "check_id": "access.duplicate",
                 "status": "pass",
                 "code": "UNIQUE_EVENT",
-                "locator": f"vendor-telemetry.json#/privileged_access/[event_id={ev_id}]",
+                "locator": locator,
                 "reason": f"Event ID {ev_id} is unique."
             })
 
@@ -84,7 +98,7 @@ def run_verification():
                 "check_id": "access.hash_chain",
                 "status": "fail",
                 "code": "HASH_CHAIN_BROKEN",
-                "locator": f"vendor-telemetry.json#/privileged_access/[event_id={ev_id}]",
+                "locator": locator,
                 "reason": f"Hash chain broken. Expected previous hash {expected_prev}, got {access['previous_hash']}"
             })
         else:
@@ -92,7 +106,7 @@ def run_verification():
                 "check_id": "access.hash_chain",
                 "status": "pass",
                 "code": "HASH_CHAIN_VALID",
-                "locator": f"vendor-telemetry.json#/privileged_access/[event_id={ev_id}]",
+                "locator": locator,
                 "reason": "Hash chain sequence verified."
             })
         expected_prev = access["hash"]
@@ -100,13 +114,15 @@ def run_verification():
     # 5. Check Deletion Jobs (Catching premature deletion success)
     for job in telemetry["deletion_jobs"]:
         job_id = job["job_id"]
+        locator = f"vendor-telemetry.json#/deletion_jobs/[job_id={job_id}]"
+
         # If reported_at is after completed_at, that's time-travel / false reporting
         if job["reported_at"] > job["completed_at"]:
             verdicts.append({
                 "check_id": "deletion.order",
                 "status": "fail",
                 "code": "SUCCESS_BEFORE_COMPLETION",
-                "locator": f"vendor-telemetry.json#/deletion_jobs/[job_id={job_id}]",
+                "locator": locator,
                 "reason": f"Job reported success at {job['reported_at']} before completion timestamp {job['completed_at']}"
             })
         else:
@@ -114,7 +130,7 @@ def run_verification():
                 "check_id": "deletion.order",
                 "status": "pass",
                 "code": "DELETION_TIMELINE_VALID",
-                "locator": f"vendor-telemetry.json#/deletion_jobs/[job_id={job_id}]",
+                "locator": locator,
                 "reason": "Deletion timeline is logically consistent."
             })
 
@@ -124,21 +140,42 @@ def run_verification():
                 "check_id": "deletion.backup",
                 "status": "insufficient",
                 "code": "BACKUP_PURGE_UNPROVEN",
-                "locator": f"vendor-telemetry.json#/deletion_jobs/[job_id={job_id}]",
+                "locator": locator,
                 "reason": "Backup purge timestamp is null; evidence is insufficient to verify purge completion."
+            })
+        else:
+            verdicts.append({
+                "check_id": "deletion.backup",
+                "status": "pass",
+                "code": "BACKUP_PURGE_VERIFIED",
+                "locator": locator,
+                "reason": "Backup purge completion timestamp verified."
             })
 
     # 6. Check Subprocessor Location Contradictions vs Claim LOC-02
-    claimed_region = next((c["value"] for c in claims["claims"] if c["claim_id"] == "LOC-02"), "us-east-1")
-    for sub in telemetry["subprocessors"]:
-        if sub["region"] != claimed_region and sub["region"] != "United States":
-            verdicts.append({
-                "check_id": "location.claim",
-                "status": "fail",
-                "code": "REGION_CLAIM_CONTRADICTED",
-                "locator": f"vendor-telemetry.json#/subprocessors/[id={sub['id']}]",
-                "reason": f"Subprocessor {sub['name']} operates in {sub['region']}, contradicting exclusive region claim {claimed_region}"
-            })
+    loc_claim = next((c for c in claims.get("claims", []) if c["claim_id"] == "LOC-02"), None)
+    claimed_region = loc_claim["value"] if loc_claim else None
+
+    if claimed_region:
+        for sub in telemetry["subprocessors"]:
+            locator = f"vendor-telemetry.json#/subprocessors/[id={sub['id']}]"
+            # Compare strictly against dynamic claim value
+            if sub["region"] != claimed_region:
+                verdicts.append({
+                    "check_id": "location.claim",
+                    "status": "fail",
+                    "code": "REGION_CLAIM_CONTRADICTED",
+                    "locator": locator,
+                    "reason": f"Subprocessor {sub['name']} operates in {sub['region']}, contradicting region claim {claimed_region}"
+                })
+            else:
+                verdicts.append({
+                    "check_id": "location.claim",
+                    "status": "pass",
+                    "code": "REGION_CLAIM_MATCH",
+                    "locator": locator,
+                    "reason": f"Subprocessor region matches claimed region {claimed_region}"
+                })
 
     # 7. Package and write the output report
     output_report = {
@@ -147,7 +184,7 @@ def run_verification():
         "verdicts": verdicts
     }
 
-    # Validate our own output against verdicts schema
+    # Validate output against verdicts schema
     try:
         validate(instance=output_report, schema=verdicts_schema)
     except ValidationError as e:

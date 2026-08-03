@@ -1,7 +1,18 @@
 import os
+import sys
 import json
 import pytest
+import subprocess
 from jsonschema import validate
+
+@pytest.fixture(autouse=True)
+def execute_engine_before_tests():
+    """Runs vendor-verifier/engine.py via CLI before assertions execute."""
+    engine_path = os.path.join("vendor-verifier", "engine.py")
+    result = subprocess.run([sys.executable, engine_path], capture_output=True, text=True)
+    
+    # Ensure the engine script ran without errors
+    assert result.returncode == 0, f"Engine execution failed:\n{result.stderr}"
 
 def test_input_files_exist():
     assert os.path.exists("vendor-claims.json"), "vendor-claims.json is missing"

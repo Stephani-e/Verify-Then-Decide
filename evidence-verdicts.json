@@ -80,6 +80,13 @@
       "reason": "Deletion timeline is logically consistent."
     },
     {
+      "check_id": "deletion.backup",
+      "status": "pass",
+      "code": "BACKUP_PURGE_VERIFIED",
+      "locator": "vendor-telemetry.json#/deletion_jobs/[job_id=DEL-710]",
+      "reason": "Backup purge completion timestamp verified."
+    },
+    {
       "check_id": "deletion.order",
       "status": "fail",
       "code": "SUCCESS_BEFORE_COMPLETION",
@@ -95,17 +102,24 @@
     },
     {
       "check_id": "location.claim",
+      "status": "pass",
+      "code": "REGION_CLAIM_MATCH",
+      "locator": "vendor-telemetry.json#/subprocessors/[id=SUB-AWS]",
+      "reason": "Subprocessor region matches claimed region us-east-1"
+    },
+    {
+      "check_id": "location.claim",
       "status": "fail",
       "code": "REGION_CLAIM_CONTRADICTED",
       "locator": "vendor-telemetry.json#/subprocessors/[id=SUB-HELP]",
-      "reason": "Subprocessor HelpSphere Services Ltd operates in Philippines, contradicting exclusive region claim us-east-1"
+      "reason": "Subprocessor HelpSphere Services Ltd operates in Philippines, contradicting region claim us-east-1"
     },
     {
       "check_id": "location.claim",
       "status": "fail",
       "code": "REGION_CLAIM_CONTRADICTED",
       "locator": "vendor-telemetry.json#/subprocessors/[id=SUB-MAIL]",
-      "reason": "Subprocessor MailRelay BV operates in Netherlands, contradicting exclusive region claim us-east-1"
+      "reason": "Subprocessor MailRelay BV operates in Netherlands, contradicting region claim us-east-1"
     }
   ]
 }
