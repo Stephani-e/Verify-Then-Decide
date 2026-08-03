@@ -6,7 +6,7 @@
   "assigned_pack": {
     "file_name": "grc-stage-6-shared-b1.tar.gz",
     "sha256": "3e5e6e8f39975da3e07d1b72a54181910e97db74c0d09b43c8553381e6866973",
-    "manifest_signature": "sha256-rsa-sig-placeholder",
+    "manifest_signature": "e6ab94382472e7a3a9dfa800ee7b15bcada4afd968a0f0691177dba0d6434c48",
     "verified_before_use": true
   },
   "commit": "ab9bbb0f384a25075892a69386146239f88c6745",
